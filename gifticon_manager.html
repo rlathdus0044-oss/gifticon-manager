@@ -244,6 +244,57 @@ textarea.input{min-height:64px;resize:vertical;line-height:1.45}
   max-height:200px;overflow:auto;
 }
 
+/* ---------- 쿠폰 번호 중복 경고 ---------- */
+.dup-warn{
+  margin-top:8px;padding:10px 12px;border-radius:12px;
+  background:#FEF3F2;border:1px solid #F4C7C3;color:var(--danger);
+  font-size:13px;font-weight:800;line-height:1.45;overflow-wrap:anywhere;
+}
+
+/* ---------- 여러 장 한꺼번에 스캔 ---------- */
+.batch-head{display:flex;align-items:flex-start;gap:10px}
+.batch-head .spinner{margin-top:3px}
+.batch-title{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.3}
+.batch-status{font-size:13px;color:var(--muted);margin-top:3px;font-weight:600;line-height:1.4}
+.batch-progress{
+  height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);
+  overflow:hidden;margin:12px 0 4px;
+}
+.batch-bar{height:100%;width:0;background:var(--navy);border-radius:999px;transition:width .25s ease}
+.batch-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px}
+.batch-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:10px;box-shadow:var(--shadow);
+}
+.batch-card.is-dup{border-color:#F4C7C3;background:#FFFBFA}
+.batch-card.is-skipped{opacity:.62}
+.batch-card.is-missing{border-color:var(--danger);border-width:2px;padding:9px}
+.batch-top{display:flex;align-items:center;gap:10px}
+.batch-check{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;
+  font-size:13px;font-weight:800;flex:0 0 auto;white-space:nowrap;
+}
+.batch-check input{width:20px;height:20px;min-height:20px;accent-color:var(--navy)}
+.batch-thumb{
+  width:76px;height:48px;object-fit:cover;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface-2);flex:0 0 auto;
+}
+.batch-no{font-size:12px;font-weight:800;color:var(--muted);margin-left:auto;white-space:nowrap}
+.batch-badge{
+  display:none;margin-top:8px;padding:8px 10px;border-radius:10px;
+  background:#FEF3F2;border:1px solid #F4C7C3;color:var(--danger);
+  font-size:12px;font-weight:800;line-height:1.4;overflow-wrap:anywhere;
+}
+.batch-card.is-dup .batch-badge{display:block}
+.batch-note{display:none;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.batch-card.is-empty .batch-note{display:block}
+.batch-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.batch-fields .full{grid-column:1 / -1}
+.batch-f-label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.batch-fields .input{min-height:44px;padding:8px 10px;font-size:15px}
+.batch-fields select.input{height:44px;font-size:15px;padding:0 8px}
+.batch-msg{color:var(--danger);font-size:13px;font-weight:800;margin:8px 0 0;line-height:1.45}
+
 /* ---------- 시트/모달 ---------- */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.46)}
 .sheet-panel{
@@ -408,9 +459,10 @@ textarea.input{min-height:64px;resize:vertical;line-height:1.45}
       <button id="formClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
+      <div id="formSingle">
       <div class="photo-box">
-        <input id="photoInput" class="file-input" type="file" accept="image/*" aria-label="쿠폰 사진 선택">
-        <button id="btnPickPhoto" type="button" class="btn ghost wide">📷 사진으로 자동 입력 (촬영·앨범)</button>
+        <input id="photoInput" class="file-input" type="file" accept="image/*" multiple aria-label="쿠폰 사진 선택 (여러 장 가능)">
+        <button id="btnPickPhoto" type="button" class="btn ghost wide">📷 사진으로 자동 입력 (1장·여러 장)</button>
         <div id="photoPreviewWrap" class="photo-preview hidden">
           <img id="photoPreview" alt="첨부한 쿠폰 사진">
           <button id="btnRemovePhoto" type="button" class="btn danger sm">사진 빼기</button>
@@ -423,7 +475,7 @@ textarea.input{min-height:64px;resize:vertical;line-height:1.45}
           </div>
         </div>
       </div>
-      <p class="hint">사진은 폰 안에서만 읽어요. 상품명·교환처·쿠폰 번호·만료일을 찾으면 아래 칸에 자동으로 채웁니다.</p>
+      <p class="hint">사진은 폰 안에서만 읽어요. 상품명·교환처·쿠폰 번호·만료일을 찾으면 아래 칸에 자동으로 채웁니다. 사진을 2장 이상 고르면 한 번에 스캔해서 모아 등록할 수 있어요.</p>
 
       <div class="field">
         <label for="fProduct">상품명 *</label>
@@ -446,6 +498,7 @@ textarea.input{min-height:64px;resize:vertical;line-height:1.45}
       <div class="field">
         <label for="fCode">쿠폰 번호</label>
         <input id="fCode" class="input mono" inputmode="numeric" placeholder="6013 0142 0689" autocomplete="off">
+        <p id="codeDupWarn" class="dup-warn hidden" role="status"></p>
       </div>
       <div class="field">
         <label for="fExpiry">만료일</label>
@@ -473,6 +526,24 @@ textarea.input{min-height:64px;resize:vertical;line-height:1.45}
       <div class="form-actions">
         <button id="formCancel" type="button" class="btn ghost">취소</button>
         <button id="formSave" type="button" class="btn navy">저장</button>
+      </div>
+      </div>
+
+      <div id="batchPanel" class="hidden">
+        <div class="batch-head">
+          <svg class="spinner" id="batchSpinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M21 12a9 9 0 0 0-9-9"></path></svg>
+          <div style="flex:1;min-width:0">
+            <div id="batchTitle" class="batch-title" aria-live="polite">1 / 2장 읽는 중…</div>
+            <div id="batchStatus" class="batch-status" aria-live="polite">사진을 준비하는 중…</div>
+          </div>
+        </div>
+        <div class="batch-progress"><div id="batchBar" class="batch-bar"></div></div>
+        <div id="batchList" class="batch-list"></div>
+        <p id="batchMsg" class="batch-msg hidden"></p>
+        <div class="form-actions">
+          <button id="batchCancel" type="button" class="btn ghost">취소</button>
+          <button id="batchSave" type="button" class="btn navy">한 번에 저장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1427,6 +1498,7 @@ function currentCategoryValue(){
 function openForm(id, focusCode){
   form.id = id || null;
   form.ocrText = '';
+  resetBatch();
   var it = id ? findItem(id) : null;
 
   $('formTitle').textContent = it ? '쿠폰 수정' : '쿠폰 추가';
@@ -1459,11 +1531,13 @@ function openForm(id, focusCode){
   }
 
   $('sheetForm').classList.remove('hidden');
+  updateCodeWarn();
   if (focusCode) setTimeout(function(){ $('fCode').focus(); }, 250);
   else setTimeout(function(){ $('fProduct').focus(); }, 250);
 }
 function closeForm(){
   if (form.busy) return;
+  if (batch.active) resetBatch();
   $('sheetForm').classList.add('hidden');
   form.id = null;
 }
@@ -1505,6 +1579,39 @@ function saveForm(){
       showFormError('현재 잔액이 초기 금액보다 클 수 없어요.');
       return;
     }
+  }
+
+  var dup = findDupItem(code, form.id);
+  if (dup) {
+    askConfirm({
+      title: '쿠폰 번호가 겹쳐요',
+      message: '이미 같은 번호의 쿠폰이 있어요. 그래도 등록할까요?\n저장된 쿠폰: ' + dupLabel(dup),
+      okLabel: '그래도 등록',
+      cancelLabel: '취소'
+    }).then(function(ok){ if (ok) commitForm(); });
+    return;
+  }
+  commitForm();
+}
+
+function commitForm(){
+  var product = $('fProduct').value.trim();
+  var brand = $('fBrand').value.trim();
+  var category = currentCategoryValue();
+  var code = $('fCode').value.trim();
+  var expiry = $('fExpiry').value || '';
+  var isValue = $('fIsValue').checked;
+  var memo = $('fMemo').value.trim();
+  var initial = 0, balance = 0;
+  if (isValue) {
+    initial = Math.max(0, Math.round(Number($('fInitial').value) || 0));
+    var balRaw = $('fBalance').value.trim();
+    balance = balRaw === '' ? initial : Math.max(0, Math.round(Number(balRaw) || 0));
+  }
+  if (!product) {
+    showFormError('상품명을 입력해 주세요.');
+    $('fProduct').focus();
+    return;
   }
 
   var now = Date.now();
@@ -1640,6 +1747,13 @@ function setOcr(msg, spinning){
   $('ocrSpinner').style.visibility = spinning ? 'visible' : 'hidden';
   $('ocrSpinner').style.animationPlayState = spinning ? 'running' : 'paused';
 }
+/* 여러 장 스캔 중에는 진행 문구를 일괄 패널로 보낸다 */
+var ocrStatusSink = null;
+function setOcrSink(fn){ ocrStatusSink = fn || null; }
+function scanStatus(msg, spinning){
+  if (ocrStatusSink) ocrStatusSink(msg, spinning);
+  else setOcr(msg, spinning);
+}
 
 var tesseractLoading = null;
 function loadTesseract(){
@@ -1708,9 +1822,9 @@ async function ocrPass(canvas, langs, label){
     if (!m) return;
     if (m.status === 'recognizing text') {
       var p = Math.round((m.progress || 0) * 100);
-      setOcr(label + ' 글자를 읽는 중… ' + p + '%', true);
+      scanStatus(label + ' 글자를 읽는 중… ' + p + '%', true);
     } else if (m.status) {
-      setOcr(label + ' ' + statusKo(m.status), true);
+      scanStatus(label + ' ' + statusKo(m.status), true);
     }
   };
   try {
@@ -2215,44 +2329,63 @@ function fuseBrand(base, alts){
   return v;
 }
 
-/* ---------- 사진 한 장 → 값 ---------- */
-async function handlePhoto(file){
-  if (form.busy) return;
-  form.busy = true;
-  setOcr('사진을 준비하는 중…', true);
-  $('ocrRawWrap').classList.add('hidden');
-  $('ocrRaw').classList.add('hidden');
-  $('ocrRaw').textContent = '';
+/* ---------- 쿠폰 번호 정규화·중복 검사 ---------- */
+function codeKey(code){
+  return String(code || '').replace(/[^0-9A-Za-z가-힣]/g, '').toUpperCase();
+}
+function findDupItem(code, excludeId){
+  var k = codeKey(code);
+  if (!k) return null;
+  for (var i = 0; i < store.items.length; i++) {
+    var it = store.items[i];
+    if (!it) continue;
+    if (excludeId && it.id === excludeId) continue;
+    if (codeKey(it.code) === k) return it;
+  }
+  return null;
+}
+function dupLabel(it){
+  if (!it) return '';
+  var who = [it.brand, it.product].filter(Boolean).join(' ');
+  return (who || '이름 없는 쿠폰') + (it.expiry ? ' · ' + prettyDate(it.expiry) : '');
+}
+function updateCodeWarn(){
+  var box = $('codeDupWarn');
+  if (!box) return;
+  var hit = findDupItem($('fCode').value, form.id);
+  if (!hit) {
+    box.textContent = '';
+    box.classList.add('hidden');
+    return;
+  }
+  box.textContent = '이미 등록된 쿠폰이에요: ' + dupLabel(hit);
+  box.classList.remove('hidden');
+}
 
-  var imgEl = null, objectUrl = null;
+/* ---------- 사진 1장 스캔 → 값 ---------- */
+async function scanPhotoFile(file){
+  var loaded = await loadImageFromFile(file);
+  var imgEl = loaded.img, objectUrl = loaded.url;
   try {
-    var loaded = await loadImageFromFile(file);
-    imgEl = loaded.img; objectUrl = loaded.url;
-
     var out = compressImage(imgEl);
-    form.image = out.dataUrl;
-    $('photoPreview').src = out.dataUrl;
-    $('photoPreviewWrap').classList.remove('hidden');
+    var res = {image: out.dataUrl, product: '', brand: '', category: '기타', code: '', expiry: '', ocrText: '', barcode: ''};
 
-    // 1) 기기 바코드 인식기
+    // 0) 기기 바코드 인식기
     var barcode = await detectBarcode(imgEl);
-    if (barcode) {
-      var bd = digits(barcode);
-      if (bd.length >= 6 && !$('fCode').value.trim()) $('fCode').value = barcode;
-    }
+    if (barcode && digits(barcode).length >= 6) res.barcode = barcode;
 
-    // 2) 1차 패스: 전체 이미지 (최소 1200px 업스케일 + 그레이스케일 + 대비)
+    // 1) 1차 패스: 전체 이미지 (최소 1200px 업스케일 + 그레이스케일 + 대비)
     var langs = ocrLangs();
-    setOcr('사진 전체에서 글자를 찾는 중…', true);
+    scanStatus('사진 전체에서 글자를 찾는 중…', true);
     var fullCanvas = ocrCanvas(imgEl, {targetW: 1400, gray: true, contrast: 1.7});
     var textA = await ocrPass(fullCanvas, langs, '1차');
     var parseA = parseLabeled(textA);
 
-    // 3) 2차 패스: 라벨·번호가 빠졌으면 하단 45%를 2.5배 확대
+    // 2) 2차 패스: 라벨·번호가 빠졌으면 하단 45%를 2.5배 확대
     var textB = '', parseB = null, botCanvas = null;
     var needBottom = !parseA.product || !parseA.brand || !extractCode(textA) || !extractDate(parseA.expiry || textA);
     if (needBottom) {
-      setOcr('아래쪽 라벨을 크게 확대해 다시 읽는 중…', true);
+      scanStatus('아래쪽 라벨을 크게 확대해 다시 읽는 중…', true);
       botCanvas = ocrCanvas(imgEl, {cropTop: 0.55, scale: 2.5, targetW: 1400, gray: true, contrast: 1.7});
       textB = await ocrPass(botCanvas, langs, '2차');
       parseB = parseLabeled(textB);
@@ -2263,11 +2396,11 @@ async function handlePhoto(file){
     var expiryText = (parseB && parseB.expiry) || parseA.expiry || '';
     var code0 = extractCode(textA) || extractCode(textB);
 
-    // 3-1) 카카오톡 선물하기형: '상품명:' 라벨이 없는 이미지 → 중단(38~72%) 2배 확대 패스
+    // 3) 카카오톡 선물하기형: '상품명:' 라벨이 없는 이미지 → 중단(38~72%) 2배 확대 패스
     var textM = '', parseM = null;
     var needMid = !parseA.product || !product || !isProductCandidate(product);
     if (needMid) {
-      setOcr('상품명 부분을 크게 확대해 다시 읽는 중…', true);
+      scanStatus('상품명 부분을 크게 확대해 다시 읽는 중…', true);
       var midCanvas = ocrCanvas(imgEl, {cropTop: 0.38, cropBottom: 0.28, scale: 2, gray: true, contrast: 1.6});
       textM = await ocrPass(midCanvas, langs, '중단');
       parseM = parseLabeled(textM);
@@ -2296,10 +2429,10 @@ async function handlePhoto(file){
     // 4) 3차 패스: 라틴 문자/브랜드가 흐릿하면 색 원본·영문으로 한 번 더
     var needLatin = (product && /[\(\[]\s*[0-9]{2,4}\s*[\)\]]/.test(product)) ||
                     (brand && !BRAND_DICT.some(function(e){ return e.name === brand; }));
-    var textC = '', textD = '';
+    var textC = '';
     if (needLatin) {
       var latinCanvas = botCanvas || ocrCanvas(imgEl, {cropTop: 0.55, scale: 2.5, targetW: 1400, gray: true, contrast: 1.7});
-      setOcr('영문 글자를 다시 확인하는 중…', true);
+      scanStatus('영문 글자를 다시 확인하는 중…', true);
       textC = await ocrPass(latinCanvas, 'eng', '영문');
       product = fuseProduct(product, [textC]);
       brand = fuseBrand(brand, [textC, textA, textB, textM]);
@@ -2308,29 +2441,60 @@ async function handlePhoto(file){
 
     var allText = [textA, textB, textM, textC].filter(Boolean).join('\n');
 
-    form.ocrText = allText;
-    if (allText.trim()) {
-      $('ocrRaw').textContent = allText;
+    res.ocrText = allText;
+    res.product = cleanValue(product || '');
+    res.brand = normalizeBrand(brand || '');
+    res.code = cleanValue(code || '');
+    res.expiry = date || '';
+    res.category = guessCategory([res.brand, res.product].join(' '));
+    return res;
+  } finally {
+    try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+  }
+}
+
+/* ---------- 사진 1장 → 폼 채우기 ---------- */
+async function handlePhoto(file){
+  if (form.busy) return;
+  if (!file) return;
+  form.busy = true;
+  setOcrSink(null);
+  setOcr('사진을 준비하는 중…', true);
+  $('ocrRawWrap').classList.add('hidden');
+  $('ocrRaw').classList.add('hidden');
+  $('ocrRaw').textContent = '';
+
+  try {
+    var res = await scanPhotoFile(file);
+    form.image = res.image;
+    $('photoPreview').src = res.image;
+    $('photoPreviewWrap').classList.remove('hidden');
+
+    if (res.barcode && !$('fCode').value.trim()) $('fCode').value = res.barcode;
+
+    var filled = [];
+    if (res.code && !$('fCode').value.trim()) {
+      $('fCode').value = res.code;
+      filled.push('쿠폰 번호');
+    }
+    if (res.expiry && !$('fExpiry').value) {
+      $('fExpiry').value = res.expiry;
+      filled.push('만료일 ' + prettyDate(res.expiry));
+    }
+    if (res.product && !$('fProduct').value.trim()) {
+      $('fProduct').value = res.product;
+      filled.push('상품명');
+    }
+    if (res.brand && !$('fBrand').value.trim()) {
+      $('fBrand').value = res.brand;
+      filled.push('교환처');
+    }
+
+    if (res.ocrText && res.ocrText.trim()) {
+      $('ocrRaw').textContent = res.ocrText;
       $('ocrRawWrap').classList.remove('hidden');
     }
 
-    var filled = [];
-    if (code && !$('fCode').value.trim()) {
-      $('fCode').value = code;
-      filled.push('쿠폰 번호');
-    }
-    if (date && !$('fExpiry').value) {
-      $('fExpiry').value = date;
-      filled.push('만료일 ' + prettyDate(date));
-    }
-    if (product && !$('fProduct').value.trim()) {
-      $('fProduct').value = product;
-      filled.push('상품명');
-    }
-    if (brand && !$('fBrand').value.trim()) {
-      $('fBrand').value = normalizeBrand(brand);
-      filled.push('교환처');
-    }
     if (filled.length) {
       var cat = guessCategory([$('fBrand').value, $('fProduct').value].join(' '));
       $('fCategory').value = cat;
@@ -2338,13 +2502,301 @@ async function handlePhoto(file){
     } else {
       setOcr('사진에서 값을 찾지 못했어요. 아래 칸에 직접 입력해 주세요.', false);
     }
+    updateCodeWarn();
   } catch (e) {
     setOcr('사진을 읽지 못했어요. 아래 칸에 직접 입력해 주세요.', false);
     window.__errs.push('photo: ' + (e && e.message));
   } finally {
-    if (objectUrl) { try { URL.revokeObjectURL(objectUrl); } catch (e) {} }
     form.busy = false;
   }
+}
+
+/* ============================================================
+   9-1. 여러 장 한꺼번에 스캔 → 일괄 등록
+   ============================================================ */
+var batch = {files: [], cards: [], scanning: false, active: false, token: null, index: 0};
+
+function setBatchSpinner(on){
+  var s = $('batchSpinner');
+  if (!s) return;
+  s.style.visibility = on ? 'visible' : 'hidden';
+  s.style.animationPlayState = on ? 'running' : 'paused';
+}
+function showBatchMsg(msg){
+  var m = $('batchMsg');
+  if (!m) return;
+  m.textContent = msg;
+  m.classList.toggle('hidden', !msg);
+}
+function updateBatchHead(){
+  var total = batch.files.length || batch.cards.length;
+  var done = batch.cards.length;
+  if (batch.scanning) {
+    $('batchTitle').textContent = clamp(done + 1, 1, total) + ' / ' + total + '장 읽는 중…';
+  } else {
+    $('batchTitle').textContent = done + ' / ' + total + '장 읽었어요';
+    var dups = batch.cards.filter(function(c){ return c.dup; }).length;
+    var text = '내용을 확인하고 저장할 쿠폰을 골라 주세요.';
+    if (dups) text = '이미 등록된 번호 ' + dups + '장은 자동으로 뺐어요. 다시 체크하면 저장돼요.';
+    $('batchStatus').textContent = text;
+  }
+}
+function updateBatchSaveLabel(){
+  var n = batch.cards.filter(function(c){ return c.include; }).length;
+  $('batchSave').textContent = n > 0 ? (n + '장 한 번에 저장') : '한 번에 저장';
+}
+
+function resetBatch(){
+  batch = {files: [], cards: [], scanning: false, active: false, token: null, index: 0};
+  setOcrSink(null);
+  if (!$('batchPanel')) return;
+  $('batchList').textContent = '';
+  $('batchBar').style.width = '0%';
+  $('batchSave').textContent = '한 번에 저장';
+  $('formTitle').textContent = form.id ? '쿠폰 수정' : '쿠폰 추가';
+  showBatchMsg('');
+  $('batchPanel').classList.add('hidden');
+  $('formSingle').classList.remove('hidden');
+  setBatchSpinner(false);
+}
+function cancelBatch(){
+  resetBatch();
+  $('photoInput').value = '';
+  toast('여러 장 등록을 그만뒀어요.');
+}
+
+function batchField(labelText, node, full){
+  var box = el('div', {class: full ? 'full' : ''});
+  box.appendChild(el('label', {class: 'batch-f-label'}, labelText));
+  box.appendChild(node);
+  return box;
+}
+
+function mountBatchCard(card, idx){
+  var wrap = el('article', {class: 'batch-card' + (card.include ? '' : ' is-skipped'), dataset: {i: String(idx)}});
+  card.el = wrap;
+
+  var checkId = 'batchChk' + idx;
+  var check = el('input', {type: 'checkbox', id: checkId});
+  check.checked = !!card.include;
+  check.addEventListener('change', function(){
+    card.include = check.checked;
+    wrap.classList.toggle('is-skipped', !check.checked);
+    updateBatchSaveLabel();
+  });
+  card.checkEl = check;
+
+  var thumb = document.createElement('img');
+  thumb.className = 'batch-thumb';
+  thumb.alt = '쿠폰 사진 ' + (idx + 1);
+  if (card.image) thumb.src = card.image;
+  card.thumbEl = thumb;
+
+  wrap.appendChild(el('div', {class: 'batch-top'},
+    el('label', {class: 'batch-check', for: checkId}, check, el('span', {}, '포함')),
+    thumb,
+    el('span', {class: 'batch-no'}, (idx + 1) + '번째')
+  ));
+
+  var badge = el('div', {class: 'batch-badge'});
+  card.badgeEl = badge;
+  wrap.appendChild(badge);
+
+  var note = el('div', {class: 'batch-note'}, '사진에서 값을 찾지 못했어요. 직접 입력해 주세요.');
+  card.noteEl = note;
+  wrap.appendChild(note);
+
+  var fields = el('div', {class: 'batch-fields'});
+
+  var inpProduct = el('input', {class: 'input', type: 'text', placeholder: '예: (ICE)아메리카노', autocomplete: 'off'});
+  inpProduct.value = card.product || '';
+  inpProduct.addEventListener('input', function(){
+    card.product = inpProduct.value;
+    wrap.classList.toggle('is-empty', !String(card.product || '').trim());
+    wrap.classList.remove('is-missing');
+  });
+  fields.appendChild(batchField('상품명 *', inpProduct, true));
+
+  var inpBrand = el('input', {class: 'input', type: 'text', placeholder: '교환처', autocomplete: 'off'});
+  inpBrand.value = card.brand || '';
+  inpBrand.addEventListener('input', function(){ card.brand = inpBrand.value; });
+  fields.appendChild(batchField('브랜드', inpBrand, false));
+
+  var selCat = el('select', {class: 'input'});
+  CATEGORIES.forEach(function(c){
+    var opt = el('option', {value: c}, c);
+    if (c === card.category) opt.selected = true;
+    selCat.appendChild(opt);
+  });
+  selCat.addEventListener('change', function(){ card.category = selCat.value; });
+  fields.appendChild(batchField('카테고리', selCat, false));
+
+  var inpCode = el('input', {class: 'input mono', type: 'text', inputmode: 'numeric', placeholder: '예: 6013 0142 0689', autocomplete: 'off'});
+  inpCode.value = card.code || '';
+  inpCode.addEventListener('input', function(){
+    card.code = inpCode.value;
+    refreshBatchDups();
+  });
+  fields.appendChild(batchField('쿠폰 번호', inpCode, true));
+
+  var inpExpiry = el('input', {class: 'input', type: 'date'});
+  inpExpiry.value = card.expiry || '';
+  inpExpiry.addEventListener('input', function(){ card.expiry = inpExpiry.value; });
+  inpExpiry.addEventListener('change', function(){ card.expiry = inpExpiry.value; });
+  fields.appendChild(batchField('만료일', inpExpiry, true));
+
+  wrap.appendChild(fields);
+  wrap.classList.toggle('is-empty', !String(card.product || '').trim());
+  $('batchList').appendChild(wrap);
+}
+
+/* 저장된 쿠폰·이번 사진들끼리 번호가 겹치면 배지 + 자동 체크 해제 */
+function refreshBatchDups(){
+  var storeMap = {};
+  store.items.forEach(function(it){
+    var k = codeKey(it.code);
+    if (!k || storeMap[k]) return;
+    storeMap[k] = it;
+  });
+  var seen = {};
+  batch.cards.forEach(function(card){
+    var k = codeKey(card.code);
+    var hit = null, kind = '';
+    if (k) {
+      if (storeMap[k]) { hit = storeMap[k]; kind = 'store'; }
+      else if (seen[k]) { hit = seen[k]; kind = 'batch'; }
+      if (!seen[k]) seen[k] = card;
+    }
+    var isDup = !!hit;
+    if (isDup && !card.dup) {
+      card.include = false;
+      if (card.checkEl) card.checkEl.checked = false;
+    }
+    card.dup = isDup;
+    if (card.el) {
+      card.el.classList.toggle('is-dup', isDup);
+      card.el.classList.toggle('is-skipped', !card.include);
+    }
+    if (card.badgeEl) {
+      card.badgeEl.textContent = isDup
+        ? ('이미 등록됨(중복)' + (kind === 'store' ? ' · 저장된 쿠폰: ' + dupLabel(hit) : ' · 이번 사진 안에서 같은 번호'))
+        : '';
+    }
+  });
+  updateBatchSaveLabel();
+}
+
+async function startBatch(files){
+  var list = Array.prototype.slice.call(files || []).filter(Boolean);
+  if (!list.length) return;
+  if (list.length === 1) { handlePhoto(list[0]); return; }
+  if (form.busy) return;
+
+  var token = {};
+  batch = {files: list, cards: [], scanning: true, active: true, token: token, index: 0};
+  $('formTitle').textContent = '여러 장 한꺼번에 등록';
+  if (form.id) setTimeout(function(){ toast('여러 장 스캔은 새 쿠폰으로 등록돼요.'); }, 120);
+  $('formSingle').classList.add('hidden');
+  $('batchPanel').classList.remove('hidden');
+  $('batchList').textContent = '';
+  $('batchBar').style.width = '0%';
+  $('batchSave').textContent = list.length + '장 한 번에 저장';
+  $('batchMsg').classList.add('hidden');
+  $('formError').classList.add('hidden');
+  $('sheetForm').scrollTop = 0;
+  $('sheetForm').querySelector('.sheet-body').scrollTop = 0;
+  setOcrSink(function(msg, spinning){
+    if (batch.token !== token) return;
+    $('batchStatus').textContent = msg;
+    setBatchSpinner(spinning);
+  });
+  setBatchSpinner(true);
+  updateBatchHead();
+
+  for (var i = 0; i < list.length; i++) {
+    if (batch.token !== token) return;
+    batch.index = i;
+    updateBatchHead();
+    var card = null;
+    try {
+      var res = await scanPhotoFile(list[i]);
+      card = {
+        image: res.image, product: res.product, brand: res.brand, category: res.category,
+        code: res.code, expiry: res.expiry, ocrText: res.ocrText,
+        include: true, dup: false
+      };
+    } catch (e) {
+      window.__warn.push('batch: ' + (e && e.message));
+      card = {image: '', product: '', brand: '', category: '기타', code: '', expiry: '', ocrText: '', include: true, dup: false};
+    }
+    if (batch.token !== token) return;
+    batch.cards.push(card);
+    mountBatchCard(card, batch.cards.length - 1);
+    refreshBatchDups();
+    $('batchBar').style.width = Math.round(((i + 1) / list.length) * 100) + '%';
+  }
+  if (batch.token !== token) return;
+  batch.scanning = false;
+  setOcrSink(null);
+  setBatchSpinner(false);
+  updateBatchHead();
+  updateBatchSaveLabel();
+}
+
+function saveBatch(){
+  if (batch.scanning) {
+    showBatchMsg('아직 사진을 읽는 중이에요. 다 읽을 때까지 기다려 주세요.');
+    return;
+  }
+  var cards = batch.cards.filter(function(c){ return c.include; });
+  if (!cards.length) {
+    showBatchMsg('저장할 쿠폰을 하나 이상 체크해 주세요. (중복은 자동으로 빠져 있어요)');
+    return;
+  }
+  var missing = null;
+  cards.forEach(function(c){
+    if (!missing && !String(c.product || '').trim()) missing = c;
+    if (c.el) c.el.classList.remove('is-missing');
+  });
+  if (missing) {
+    showBatchMsg('상품명이 비어 있는 항목이 있어요. 채우거나 체크를 풀어 주세요.');
+    if (missing.el) {
+      missing.el.classList.add('is-missing');
+      try { missing.el.scrollIntoView({block: 'center'}); } catch (e) {}
+    }
+    return;
+  }
+  showBatchMsg('');
+
+  var now = Date.now();
+  cards.forEach(function(c){
+    store.items.push({
+      id: uid(),
+      product: String(c.product || '').trim(),
+      brand: String(c.brand || '').trim(),
+      category: CATEGORIES.indexOf(c.category) === -1 ? '기타' : c.category,
+      code: String(c.code || '').trim(),
+      expiry: parseISODate(c.expiry) ? c.expiry : null,
+      memo: '',
+      isValue: false,
+      initialValue: 0,
+      balance: 0,
+      image: c.image || null,
+      used: false,
+      usedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      usageLog: []
+    });
+  });
+  store.updatedAt = now;
+  var n = cards.length;
+  persist().then(function(){
+    resetBatch();
+    closeForm();
+    render();
+    toast(n + '장을 한 번에 등록했어요.');
+  });
 }
 
 /* ============================================================
@@ -3067,9 +3519,15 @@ function bindEvents(){
   });
   $('btnPickPhoto').addEventListener('click', function(){ $('photoInput').click(); });
   $('photoInput').addEventListener('change', function(ev){
-    var f = ev.target.files && ev.target.files[0];
-    if (f) handlePhoto(f);
+    var list = Array.prototype.slice.call((ev.target.files) || []);
+    ev.target.value = '';
+    if (!list.length) return;
+    if (list.length > 1) startBatch(list);
+    else handlePhoto(list[0]);
   });
+  $('fCode').addEventListener('input', updateCodeWarn);
+  $('batchSave').addEventListener('click', saveBatch);
+  $('batchCancel').addEventListener('click', cancelBatch);
   $('btnRemovePhoto').addEventListener('click', function(){
     form.image = null;
     $('photoPreview').removeAttribute('src');
@@ -3189,10 +3647,12 @@ var GM = {
   extractCode: extractCode,
   extractDate: extractDate,
   fuseProduct: fuseProduct,
+  codeKey: codeKey,
+  findDupItem: findDupItem,
   getStore: function(){ return store; },
   getStorage: function(){ return storageInfo; },
   storage: function(){ return Promise.all([idbGet(), Promise.resolve(readLS())]); },
-  version: 2
+  version: 3
 };
 window.GM = GM;
 
